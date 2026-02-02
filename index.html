@@ -258,6 +258,22 @@
             text-align: right;
         }
 
+        .result-probs {
+            text-align: right;
+            min-width: 90px;
+        }
+
+        .result-prob-main {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .result-prob-sub {
+            font-size: 12px;
+            color: #86868b;
+            margin-top: 2px;
+        }
+
         .recommendation {
             text-align: center;
             padding: 24px;
@@ -462,6 +478,7 @@
             }
 
             const winCounts = new Array(TYPES).fill(0);
+            const threeOrMoreCounts = new Array(TYPES).fill(0);
             let validIterations = 0;
 
             for (let iter = 0; iter < iterations; iter++) {
@@ -477,6 +494,13 @@
 
                 validIterations++;
 
+                // 统计3张及以上
+                for (let t = 0; t < TYPES; t++) {
+                    if (counts[t] >= 3) {
+                        threeOrMoreCounts[t]++;
+                    }
+                }
+
                 const maxCount = Math.max(...counts);
                 const winners = [];
                 for (let t = 0; t < TYPES; t++) {
@@ -490,6 +514,7 @@
 
             return {
                 probabilities: winCounts.map(c => c / validIterations),
+                threeOrMore: threeOrMoreCounts.map(c => c / validIterations),
                 validIterations,
                 totalIterations: iterations
             };
@@ -531,6 +556,7 @@
 
                 sorted.forEach(({ type, prob }, rank) => {
                     const percent = (prob * 100).toFixed(2);
+                    const threePercent = (result.threeOrMore[type] * 100).toFixed(1);
                     const remaining = COPIES - revealedCounts[type];
                     const isShown = type === shownType;
 
@@ -548,7 +574,10 @@
                                 <div class="result-bar-fill" style="width: ${Math.min(prob * 200, 100)}%"></div>
                             </div>
                         </div>
-                        <div class="result-prob">${percent}%</div>
+                        <div class="result-probs">
+                            <div class="result-prob-main">${percent}%</div>
+                            <div class="result-prob-sub">≥3张: ${threePercent}%</div>
+                        </div>
                     `;
                     resultTable.appendChild(row);
                 });
