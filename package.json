@@ -1,0 +1,8 @@
+{
+  "name": "card-chance-calculator",
+  "version": "1.0.0",
+  "description": "卡牌概率计算器 - Card probability calculator",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}
